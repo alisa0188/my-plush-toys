@@ -268,7 +268,7 @@
   const closeModalBtn = document.getElementById('closeModal');
 
   function initRegionButtons() {
-    regionControls.innerHTML = `<button class="region-btn active" data-region="all">全部</button>`;
+    regionControls.innerHTML = '<button class="region-btn active" data-region="all">全部</button>';
     Object.keys(categoryTree).forEach(region => {
       const btn = document.createElement('button');
       btn.className = 'region-btn';
@@ -297,7 +297,7 @@
     }
 
     subControls.classList.remove('hidden');
-    subControls.innerHTML = `<button class="sub-btn active" data-sub="all">全部${currentRegion}</button>`;
+    subControls.innerHTML = '<button class="sub-btn active" data-sub="all">全部' + currentRegion + '</button>';
 
     categoryTree[currentRegion].forEach(sub => {
       const btn = document.createElement('button');
@@ -333,7 +333,7 @@
     });
 
     if (filtered.length === 0) {
-      grid.innerHTML = `<div class="empty-msg">目前這個分類還沒有收錄資料喔！</div>`;
+      grid.innerHTML = '<div class="empty-msg">目前這個分類還沒有收錄資料喔！</div>';
       return;
     }
 
@@ -341,14 +341,12 @@
       const card = document.createElement('div');
       card.className = 'card';
 
-      card.innerHTML = `
-        <img src="${item.image}" alt="${item.name}">
-        <div class="card-tags">
-          <span class="card-tag region-tag">${item.region}</span>
-          <span class="card-tag">${item.category}</span>
-        </div>
-        <div class="card-title">${item.name}</div>
-      `;
+      card.innerHTML = '<img src="' + item.image + '" alt="' + item.name + '">' +
+        '<div class="card-tags">' +
+          '<span class="card-tag region-tag">' + item.region + '</span>' +
+          '<span class="card-tag">' + item.category + '</span>' +
+        '</div>' +
+        '<div class="card-title">' + item.name + '</div>';
 
       card.addEventListener('click', () => openModal(item));
       grid.appendChild(card);
@@ -357,21 +355,4 @@
 
   function openModal(item) {
     document.getElementById('modalImg').src = item.image;
-    document.getElementById('modalTags').innerHTML = `
-      <span class="card-tag region-tag">${item.region}</span>
-      ${item.category}
-`;
-document.getElementById('modalTitle').textContent = item.name;
-document.getElementById('modalDesc').textContent = item.desc;
-modal.style.display = 'flex';
-}
-closeModalBtn.addEventListener('click', () => modal.style.display = 'none');
-modal.addEventListener('click', (e) => {
-if (e.target === modal) modal.style.display = 'none';
-});
-searchInput.addEventListener('input', (e) => {
-searchQuery = e.target.value.trim().toLowerCase();
-renderGallery();
-});
-initRegionButtons();
-renderGallery();
+    document.getElementById('modalTags').innerHTML = 
