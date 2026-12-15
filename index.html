@@ -9,6 +9,7 @@
     :root {
       --primary: #E06C75;       /* 珊瑚粉主色 */
       --primary-light: #FFECEC; /* 淺粉底色 */
+      --sub-bg: #FFF5F5;        /* 次分類底色 */
       --bg: #FFD2D2;
       --card-bg: #FCFCFC;
       --text: #2F0000;
@@ -24,22 +25,31 @@
     .container { max-width: 1000px; margin: 0 auto; }
     header { text-align: center; margin-bottom: 24px; }
 
-    /* 搜尋與篩選區 */
-    .controls {
+    /* 搜尋框 */
+    .search-box {
       display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
       justify-content: center;
-      margin-bottom: 24px;
+      margin-bottom: 16px;
     }
     input[type="text"] {
-      padding: 8px 14px;
-      border: 1px solid #ccc;
-      border-radius: 20px;
+      padding: 10px 18px;
+      border: 1px solid #e0b0b0;
+      border-radius: 24px;
       font-size: 15px;
-      width: 220px;
+      width: 280px;
+      max-width: 90%;
+      outline: none;
     }
-    .filter-btn {
+
+    /* 第一層：地區大分類按鈕區 */
+    .region-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: center;
+      margin-bottom: 12px;
+    }
+    .region-btn {
       padding: 8px 16px;
       border: none;
       border-radius: 20px;
@@ -47,9 +57,41 @@
       color: var(--text);
       cursor: pointer;
       font-size: 14px;
+      font-weight: 500;
+      transition: 0.2s;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.05);
+    }
+    .region-btn.active {
+      background: var(--primary);
+      color: white;
+      font-weight: bold;
+    }
+
+    /* 第二層：細分限定按鈕區 */
+    .sub-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: center;
+      background: rgba(255, 255, 255, 0.55);
+      padding: 12px;
+      border-radius: 16px;
+      margin-bottom: 24px;
+    }
+    .sub-controls.hidden {
+      display: none;
+    }
+    .sub-btn {
+      padding: 6px 14px;
+      border: 1px solid var(--primary);
+      border-radius: 16px;
+      background: white;
+      color: var(--primary);
+      cursor: pointer;
+      font-size: 13px;
       transition: 0.2s;
     }
-    .filter-btn.active {
+    .sub-btn.active {
       background: var(--primary);
       color: white;
       font-weight: bold;
@@ -80,6 +122,13 @@
       border-radius: 8px;
       background: #f1f3f5;
     }
+    .card-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      justify-content: center;
+      margin-top: 8px;
+    }
     .card-tag {
       display: inline-block;
       font-size: 11px;
@@ -88,12 +137,22 @@
       font-weight: bold;
       padding: 2px 8px;
       border-radius: 10px;
-      margin-top: 8px;
+    }
+    .card-tag.region-tag {
+      background: #f1f3f5;
+      color: #555;
     }
     .card-title {
       font-weight: bold;
       margin: 8px 0 4px 0;
       font-size: 16px;
+    }
+    .empty-msg {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 40px 0;
+      color: #666;
+      font-size: 15px;
     }
 
     /* 詳細資訊彈窗 (Modal) */
@@ -137,18 +196,15 @@
     <h1>🧸 Morisaka收藏圖鑑</h1>
   </header>
 
-  <div class="controls">
-    <input type="text" id="searchInput" placeholder="🔍 搜尋名稱或關鍵字...">
-    <button class="filter-btn active" data-filter="all">全部</button>
-    <button class="filter-btn" data-filter="基礎款式">基礎款式</button>
-    <button class="filter-btn" data-filter="宮崎限定">宮崎限定</button>
-    <button class="filter-btn" data-filter="東京限定">東京限定</button>
-    <button class="filter-btn" data-filter="大阪限定">大阪限定</button>
-    <button class="filter-btn" data-filter="箱根限定">箱根限定</button>
-    <button class="filter-btn" data-filter="奈良限定">奈良限定</button>
-    <button class="filter-btn" data-filter="京都限定">京都限定</button>
-    <button class="filter-btn" data-filter="北海道限定">北海道限定</button>
+  <div class="search-box">
+    <input type="text" id="searchInput" placeholder="🔍 搜尋名稱、地區或限定關鍵字...">
   </div>
+
+  <!-- 第一層：大分類 -->
+  <div class="region-controls" id="regionControls"></div>
+
+  <!-- 第二層：細分限定（點選大分類後動態顯示） -->
+  <div class="sub-controls hidden" id="subControls"></div>
 
   <div class="grid" id="galleryGrid"></div>
 </div>
@@ -158,7 +214,7 @@
   <div class="modal-content">
     <span class="close-btn" id="closeModal">&times;</span>
     <img id="modalImg" src="" alt="">
-    <div id="modalTag" class="card-tag"></div>
+    <div id="modalTags" class="card-tags" style="margin-top: 12px;"></div>
     <h2 id="modalTitle" style="margin: 10px 0;"></h2>
     <p id="modalDesc" style="color: #555; font-size: 14px; line-height: 1.5;"></p>
   </div>
@@ -166,12 +222,28 @@
 
 <script>
   // ==========================================
-  // 📦 1. 圖鑑資料庫：未來新增收藏只要修改這裡！
+  // 🗺️ 1. 地區與細分限定選單設定（可自由增減細項）
+  // ==========================================
+  const categoryTree = {
+    "基礎款式": [], // 沒有細分項目時，不會展開第二排
+    "關東地區": ["東京限定", "橫濱限定", "千葉限定", "埼玉限定", "栃木限定", "群馬限定"],
+    "中部與富士山周邊": ["箱根限定", "富士山限定", "靜岡限定", "名古屋限定", "飛驒限定", "長野限定"],
+    "關西地區": ["大阪限定", "京都限定", "奈良限定", "神戶限定", "和歌山限定"],
+    "北海道與東北": ["北海道限定", "仙台限定", "青森限定", "東北限定"],
+    "九州與沖繩": ["宮崎限定", "福岡限定", "熊本限定", "鹿兒島限定", "沖繩限定"],
+    "海外地區": ["台灣限定", "香港限定", "韓國限定", "海外限定"],
+    "平台限定": ["官網限定", "樂天限定", "實體店限定", "活動限定"],
+    "聯名系列": ["水族館聯名", "動物園聯名", "角色聯名", "品牌聯名"]
+  };
+
+  // ==========================================
+  // 📦 2. 圖鑑資料庫：新增收藏時填寫 region（大分類）與 category（細分限定）
   // ==========================================
   const collectionData = [
     {
       id: "item-01",
       name: "衝浪蠑螈 (Mochiupa)",
+      region: "九州與沖繩",
       category: "宮崎限定",
       image: "https://placehold.co",
       desc: "抱著衝浪板的可愛粉紅蠑螈，宮崎縣地區限定發售款。"
@@ -179,6 +251,7 @@
     {
       id: "item-02",
       name: "衝浪水獺 (Mochikawauso)",
+      region: "九州與沖繩",
       category: "宮崎限定",
       image: "https://placehold.co",
       desc: "戴著太陽眼鏡準備去衝浪的水獺，夏季限定造型。"
@@ -186,6 +259,7 @@
     {
       id: "item-03",
       name: "溫泉蛋水獺",
+      region: "中部與富士山周邊",
       category: "箱根限定",
       image: "https://placehold.co",
       desc: "箱根地區限定款式，附有專屬吊牌。"
@@ -193,6 +267,7 @@
     {
       id: "item-04",
       name: "溫泉蛋蠑螈",
+      region: "中部與富士山周邊",
       category: "箱根限定",
       image: "https://placehold.co",
       desc: "箱根地區限定版造型。"
@@ -200,85 +275,86 @@
   ];
 
   // ==========================================
-  // ⚙️ 2. 核心程式邏輯（新手無需修改以下內容）
+  // ⚙️ 3. 核心程式邏輯（無需修改以下內容）
   // ==========================================
-  let currentFilter = 'all';
+  let currentRegion = 'all';
+  let currentSub = 'all';
   let searchQuery = '';
 
   const grid = document.getElementById('galleryGrid');
   const searchInput = document.getElementById('searchInput');
-  const filterBtns = document.querySelectorAll('.filter-btn');
+  const regionControls = document.getElementById('regionControls');
+  const subControls = document.getElementById('subControls');
   const modal = document.getElementById('detailModal');
   const closeModalBtn = document.getElementById('closeModal');
 
-  // 渲染畫面
+  // 初始化第一層地區按鈕
+  function initRegionButtons() {
+    regionControls.innerHTML = `<button class="region-btn active" data-region="all">全部</button>`;
+    Object.keys(categoryTree).forEach(region => {
+      const btn = document.createElement('button');
+      btn.className = 'region-btn';
+      btn.dataset.region = region;
+      btn.textContent = region;
+      regionControls.appendChild(btn);
+    });
+
+    regionControls.querySelectorAll('.region-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        regionControls.querySelectorAll('.region-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        currentRegion = btn.dataset.region;
+        currentSub = 'all';
+        renderSubButtons();
+        renderGallery();
+      });
+    });
+  }
+
+  // 動態渲染第二層細分按鈕
+  function renderSubButtons() {
+    if (currentRegion === 'all' || !categoryTree[currentRegion] || categoryTree[currentRegion].length === 0) {
+      subControls.classList.add('hidden');
+      subControls.innerHTML = '';
+      return;
+    }
+
+    subControls.classList.remove('hidden');
+    subControls.innerHTML = `<button class="sub-btn active" data-sub="all">全部${currentRegion}</button>`;
+
+    categoryTree[currentRegion].forEach(sub => {
+      const btn = document.createElement('button');
+      btn.className = 'sub-btn';
+      btn.dataset.sub = sub;
+      btn.textContent = sub;
+      subControls.appendChild(btn);
+    });
+
+    subControls.querySelectorAll('.sub-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        subControls.querySelectorAll('.sub-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        currentSub = btn.dataset.sub;
+        renderGallery();
+      });
+    });
+  }
+
+  // 渲染圖鑑卡片
   function renderGallery() {
     grid.innerHTML = '';
     
     const filtered = collectionData.filter(item => {
       const matchesSearch = item.name.toLowerCase().includes(searchQuery) || 
                             item.desc.toLowerCase().includes(searchQuery) ||
+                            item.region.toLowerCase().includes(searchQuery) ||
                             item.category.toLowerCase().includes(searchQuery);
       
       if (!matchesSearch) return false;
-      if (currentFilter === 'all') return true;
-      return item.category === currentFilter;
+      if (currentRegion !== 'all' && item.region !== currentRegion) return false;
+      if (currentSub !== 'all' && item.category !== currentSub) return false;
+      return true;
     });
 
-    filtered.forEach(item => {
-      const card = document.createElement('div');
-      card.className = 'card';
-
-      card.innerHTML = `
-        <img src="${item.image}" alt="${item.name}">
-        <div class="card-tag">${item.category}</div>
-        <div class="card-title">${item.name}</div>
-      `;
-
-      // 點擊卡片開啟詳細視窗
-      card.addEventListener('click', () => {
-        openModal(item);
-      });
-
-      grid.appendChild(card);
-    });
-  }
-
-  // 開啟詳細資訊彈窗
-  function openModal(item) {
-    document.getElementById('modalImg').src = item.image;
-    document.getElementById('modalTag').textContent = item.category;
-    document.getElementById('modalTitle').textContent = item.name;
-    document.getElementById('modalDesc').textContent = item.desc;
-    modal.style.display = 'flex';
-  }
-
-  // 關閉詳細資訊彈窗
-  closeModalBtn.addEventListener('click', () => {
-    modal.style.display = 'none';
-  });
-  modal.addEventListener('click', (e) => {
-    if (e.target === modal) modal.style.display = 'none';
-  });
-
-  // 搜尋與分類按鈕事件
-  searchInput.addEventListener('input', (e) => {
-    searchQuery = e.target.value.trim().toLowerCase();
-    renderGallery();
-  });
-
-  filterBtns.forEach(btn => {
-    btn.addEventListener('click', () => {
-      filterBtns.forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
-      currentFilter = btn.dataset.filter;
-      renderGallery();
-    });
-  });
-
-  // 網頁載入時執行首次渲染
-  renderGallery();
-</script>
-
-</body>
-</html>
+    if (filtered.length === 0) {
+      grid.innerHTML = `<div class="empty-msg">目前這個分類還沒有收錄資料喔！</div>`;
