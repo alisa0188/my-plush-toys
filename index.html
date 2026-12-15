@@ -7,7 +7,8 @@
   <style>
     /* 基礎版面與配色 */
     :root {
-      --primary: #FFECEC;
+      --primary: #E06C75;       /* 珊瑚粉主色 */
+      --primary-light: #FFECEC; /* 淺粉底色 */
       --bg: #FFD2D2;
       --card-bg: #FCFCFC;
       --text: #2F0000;
@@ -22,39 +23,12 @@
     }
     .container { max-width: 1000px; margin: 0 auto; }
     header { text-align: center; margin-bottom: 24px; }
-    
-    /* 收集進度條 */
-    .progress-box {
-      background: #e9ecef;
-      border-radius: 20px;
-      height: 24px;
-      overflow: hidden;
-      margin: 12px auto;
-      max-width: 400px;
-      position: relative;
-    }
-    .progress-bar {
-      background: var(--primary);
-      height: 100%;
-      width: 0%;
-      transition: width 0.3s ease;
-    }
-    .progress-text {
-      position: absolute;
-      width: 100%;
-      top: 0;
-      left: 0;
-      line-height: 24px;
-      font-size: 13px;
-      font-weight: bold;
-      color: #222;
-    }
 
     /* 搜尋與篩選區 */
     .controls {
       display: flex;
       flex-wrap: wrap;
-      gap: 12px;
+      gap: 10px;
       justify-content: center;
       margin-bottom: 24px;
     }
@@ -69,7 +43,8 @@
       padding: 8px 16px;
       border: none;
       border-radius: 20px;
-      background: #e2e8f0;
+      background: #ffffff;
+      color: var(--text);
       cursor: pointer;
       font-size: 14px;
       transition: 0.2s;
@@ -80,7 +55,7 @@
       font-weight: bold;
     }
 
-    /* 圖鑑網格排版 (自動適應手機與電腦) */
+    /* 圖鑑網格排版 */
     .grid {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
@@ -93,16 +68,11 @@
       box-shadow: 0 2px 8px rgba(0,0,0,0.06);
       text-align: center;
       cursor: pointer;
-      transition: transform 0.2s, opacity 0.2s;
+      transition: transform 0.2s;
       position: relative;
     }
     .card:hover { transform: translateY(-4px); }
     
-    /* 未入手狀態：圖片變灰且半透明 */
-    .card.unowned img {
-      filter: grayscale(100%);
-      opacity: 0.45;
-    }
     .card img {
       width: 100%;
       aspect-ratio: 1 / 1;
@@ -113,31 +83,17 @@
     .card-tag {
       display: inline-block;
       font-size: 11px;
-      background: #fff0ed;
+      background: var(--primary-light);
       color: var(--primary);
+      font-weight: bold;
       padding: 2px 8px;
       border-radius: 10px;
       margin-top: 8px;
     }
     .card-title {
       font-weight: bold;
-      margin: 6px 0;
+      margin: 8px 0 4px 0;
       font-size: 16px;
-    }
-    .own-btn {
-      width: 100%;
-      padding: 6px;
-      border: 1px solid var(--primary);
-      border-radius: 6px;
-      background: white;
-      color: var(--primary);
-      font-weight: bold;
-      cursor: pointer;
-      margin-top: 6px;
-    }
-    .card.owned .own-btn {
-      background: var(--primary);
-      color: white;
     }
 
     /* 詳細資訊彈窗 (Modal) */
@@ -179,10 +135,6 @@
 <div class="container">
   <header>
     <h1>🧸 Morisaka收藏圖鑑</h1>
-    <div class="progress-box">
-      <div class="progress-bar" id="progressBar"></div>
-      <div class="progress-text" id="progressText">收集進度：0 / 0</div>
-    </div>
   </header>
 
   <div class="controls">
@@ -196,8 +148,6 @@
     <button class="filter-btn" data-filter="奈良限定">奈良限定</button>
     <button class="filter-btn" data-filter="京都限定">京都限定</button>
     <button class="filter-btn" data-filter="北海道限定">北海道限定</button>
-    <button class="filter-btn" data-filter="owned">✅ 已擁有</button>
-    <button class="filter-btn" data-filter="unowned">⬜ 未入手</button>
   </div>
 
   <div class="grid" id="galleryGrid"></div>
@@ -238,96 +188,85 @@
       name: "溫泉蛋水獺",
       category: "箱根限定",
       image: "https://placehold.co",
-      desc: "東京晴空塔紀念商店限定款式，附有專屬吊牌。"
+      desc: "箱根地區限定款式，附有專屬吊牌。"
     },
     {
       id: "item-04",
       name: "溫泉蛋蠑螈",
       category: "箱根限定",
       image: "https://placehold.co",
-      desc: "淺草雷門限定版，手持迷你紅燈籠。"
+      desc: "箱根地區限定版造型。"
     }
   ];
 
   // ==========================================
   // ⚙️ 2. 核心程式邏輯（新手無需修改以下內容）
   // ==========================================
-  let ownedIds = JSON.parse(localStorage.getItem('myCollectionOwned')) || [];
   let currentFilter = 'all';
   let searchQuery = '';
 
   const grid = document.getElementById('galleryGrid');
   const searchInput = document.getElementById('searchInput');
   const filterBtns = document.querySelectorAll('.filter-btn');
+  const modal = document.getElementById('detailModal');
+  const closeModalBtn = document.getElementById('closeModal');
 
   // 渲染畫面
   function renderGallery() {
     grid.innerHTML = '';
     
     const filtered = collectionData.filter(item => {
-      const isOwned = ownedIds.includes(item.id);
       const matchesSearch = item.name.toLowerCase().includes(searchQuery) || 
                             item.desc.toLowerCase().includes(searchQuery) ||
                             item.category.toLowerCase().includes(searchQuery);
       
       if (!matchesSearch) return false;
       if (currentFilter === 'all') return true;
-      if (currentFilter === 'owned') return isOwned;
-      if (currentFilter === 'unowned') return !isOwned;
       return item.category === currentFilter;
     });
 
     filtered.forEach(item => {
-      const isOwned = ownedIds.includes(item.id);
       const card = document.createElement('div');
-      card.className = `card ${isOwned ? 'owned' : 'unowned'}`;
+      card.className = 'card';
 
-    card.innerHTML = `
+      card.innerHTML = `
         <img src="${item.image}" alt="${item.name}">
         <div class="card-tag">${item.category}</div>
         <div class="card-title">${item.name}</div>
-        <button class="own-btn">${isOwned ? '✔ 已擁有' : '+ 標記擁有'}</button>
       `;
 
       // 點擊卡片開啟詳細視窗
-      card.addEventListener('click', (e) => {
-        if (e.target.classList.contains('own-btn')) return;
+      card.addEventListener('click', () => {
         openModal(item);
-      });
-
-      // 點擊按鈕切換擁有狀態
-      card.querySelector('.own-btn').addEventListener('click', () => {
-        toggleOwned(item.id);
       });
 
       grid.appendChild(card);
     });
-
-    updateProgress();
   }
 
-  // 切換擁有狀態並儲存至瀏覽器
-  function toggleOwned(id) {
-    if (ownedIds.includes(id)) {
-      ownedIds = ownedIds.filter(item => item !== id);
-    } else {
-      ownedIds.push(id);
-    }
-    localStorage.setItem('myCollectionOwned', JSON.stringify(ownedIds));
+  // 開啟詳細資訊彈窗
+  function openModal(item) {
+    document.getElementById('modalImg').src = item.image;
+    document.getElementById('modalTag').textContent = item.category;
+    document.getElementById('modalTitle').textContent = item.name;
+    document.getElementById('modalDesc').textContent = item.desc;
+    modal.style.display = 'flex';
+  }
+
+  // 關閉詳細資訊彈窗
+  closeModalBtn.addEventListener('click', () => {
+    modal.style.display = 'none';
+  });
+  modal.addEventListener('click', (e) => {
+    if (e.target === modal) modal.style.display = 'none';
+  });
+
+  // 搜尋與分類按鈕事件
+  searchInput.addEventListener('input', (e) => {
+    searchQuery = e.target.value.trim().toLowerCase();
     renderGallery();
-  }
+  });
 
-  // 更新上方進度條
-  function updateProgress() {
-    const total = collectionData.length;
-    const ownedCount = collectionData.filter(i => ownedIds.includes(i.id)).length;
-    const percent = total === 0 ? 0 : Math.round((ownedCount / total) * 100);
-    
-    document.getElementById('progressBar').style.width = percent + '%';
-    document.getElementById('progressText').textContent = `收集進度：${ownedCount} / ${total} (${percent}%)`;
-  }
-
-  // 篩選按鈕事件
   filterBtns.forEach(btn => {
     btn.addEventListener('click', () => {
       filterBtns.forEach(b => b.classList.remove('active'));
@@ -337,26 +276,9 @@
     });
   });
 
-  // 搜尋框事件
-  searchInput.addEventListener('input', (e) => {
-    searchQuery = e.target.value.toLowerCase().trim();
-    renderGallery();
-  });
-
-  // 彈窗控制
-  const modal = document.getElementById('detailModal');
-  function openModal(item) {
-    document.getElementById('modalImg').src = item.image;
-    document.getElementById('modalTag').textContent = item.category;
-    document.getElementById('modalTitle').textContent = item.name;
-    document.getElementById('modalDesc').textContent = item.desc;
-    modal.style.display = 'flex';
-  }
-  document.getElementById('closeModal').onclick = () => modal.style.display = 'none';
-  modal.onclick = (e) => { if (e.target === modal) modal.style.display = 'none'; };
-
-  // 初次載入
+  // 網頁載入時執行首次渲染
   renderGallery();
 </script>
+
 </body>
 </html>
