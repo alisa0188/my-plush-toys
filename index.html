@@ -281,13 +281,6 @@
       const isOwned = ownedIds.includes(item.id);
       const card = document.createElement('div');
       card.className = `card ${isOwned ? 'owned' : 'unowned'}`;
-      
-      card.innerHTML = `
-        <img src="${item.image}" alt="${item.name}">
-        <div class="card-tag">${item.category}</div>
-        <div class="card-title">${item.name}</div>
-        <button class="own-btn">${isOwned ? '✔ 已擁有' : '+ 標記擁有'}</button>
-      `;
 
       // 點擊卡片開啟詳細視窗
       card.addEventListener('click', (e) => {
