@@ -5,11 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Morisaka收藏圖鑑</title>
   <style>
-    /* 基礎版面與配色 */
     :root {
-      --primary: #E06C75;       /* 珊瑚粉主色 */
-      --primary-light: #FFECEC; /* 淺粉底色 */
-      --sub-bg: #FFF5F5;        /* 次分類底色 */
+      --primary: #E06C75;
+      --primary-light: #FFECEC;
       --bg: #FFD2D2;
       --card-bg: #FCFCFC;
       --text: #2F0000;
@@ -25,7 +23,6 @@
     .container { max-width: 1000px; margin: 0 auto; }
     header { text-align: center; margin-bottom: 24px; }
 
-    /* 搜尋框 */
     .search-box {
       display: flex;
       justify-content: center;
@@ -41,7 +38,6 @@
       outline: none;
     }
 
-    /* 第一層：地區大分類按鈕區 */
     .region-controls {
       display: flex;
       flex-wrap: wrap;
@@ -67,7 +63,6 @@
       font-weight: bold;
     }
 
-    /* 第二層：細分限定按鈕區 */
     .sub-controls {
       display: flex;
       flex-wrap: wrap;
@@ -97,7 +92,6 @@
       font-weight: bold;
     }
 
-    /* 圖鑑網格排版 */
     .grid {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
@@ -155,7 +149,6 @@
       font-size: 15px;
     }
 
-    /* 詳細資訊彈窗 (Modal) */
     .modal-overlay {
       display: none;
       position: fixed;
@@ -200,16 +193,11 @@
     <input type="text" id="searchInput" placeholder="🔍 搜尋名稱、地區或限定關鍵字...">
   </div>
 
-  <!-- 第一層：大分類 -->
   <div class="region-controls" id="regionControls"></div>
-
-  <!-- 第二層：細分限定（點選大分類後動態顯示） -->
   <div class="sub-controls hidden" id="subControls"></div>
-
   <div class="grid" id="galleryGrid"></div>
 </div>
 
-<!-- 詳細資訊視窗 -->
 <div class="modal-overlay" id="detailModal">
   <div class="modal-content">
     <span class="close-btn" id="closeModal">&times;</span>
@@ -221,11 +209,8 @@
 </div>
 
 <script>
-  // ==========================================
-  // 🗺️ 1. 地區與細分限定選單設定（可自由增減細項）
-  // ==========================================
   const categoryTree = {
-    "基礎款式": [], // 沒有細分項目時，不會展開第二排
+    "基礎款式": [],
     "關東地區": ["東京限定", "橫濱限定", "千葉限定", "埼玉限定", "栃木限定", "群馬限定"],
     "中部與富士山周邊": ["箱根限定", "富士山限定", "靜岡限定", "名古屋限定", "飛驒限定", "長野限定"],
     "關西地區": ["大阪限定", "京都限定", "奈良限定", "神戶限定", "和歌山限定"],
@@ -236,9 +221,6 @@
     "聯名系列": ["水族館聯名", "動物園聯名", "角色聯名", "品牌聯名"]
   };
 
-  // ==========================================
-  // 📦 2. 圖鑑資料庫：新增收藏時填寫 region（大分類）與 category（細分限定）
-  // ==========================================
   const collectionData = [
     {
       id: "item-01",
@@ -274,9 +256,6 @@
     }
   ];
 
-  // ==========================================
-  // ⚙️ 3. 核心程式邏輯（無需修改以下內容）
-  // ==========================================
   let currentRegion = 'all';
   let currentSub = 'all';
   let searchQuery = '';
@@ -288,7 +267,6 @@
   const modal = document.getElementById('detailModal');
   const closeModalBtn = document.getElementById('closeModal');
 
-  // 初始化第一層地區按鈕
   function initRegionButtons() {
     regionControls.innerHTML = `<button class="region-btn active" data-region="all">全部</button>`;
     Object.keys(categoryTree).forEach(region => {
@@ -311,7 +289,6 @@
     });
   }
 
-  // 動態渲染第二層細分按鈕
   function renderSubButtons() {
     if (currentRegion === 'all' || !categoryTree[currentRegion] || categoryTree[currentRegion].length === 0) {
       subControls.classList.add('hidden');
@@ -340,7 +317,6 @@
     });
   }
 
-  // 渲染圖鑑卡片
   function renderGallery() {
     grid.innerHTML = '';
     
@@ -358,3 +334,45 @@
 
     if (filtered.length === 0) {
       grid.innerHTML = `<div class="empty-msg">目前這個分類還沒有收錄資料喔！</div>`;
+      return;
+    }
+
+    filtered.forEach(item => {
+      const card = document.createElement('div');
+      card.className = 'card';
+
+      card.innerHTML = `
+        <img src="${item.image}" alt="${item.name}">
+        <div class="card-tags">
+          <span class="card-tag region-tag">${item.region}</span>
+          <span class="card-tag">${item.category}</span>
+        </div>
+        <div class="card-title">${item.name}</div>
+      `;
+
+      card.addEventListener('click', () => openModal(item));
+      grid.appendChild(card);
+    });
+  }
+
+  function openModal(item) {
+    document.getElementById('modalImg').src = item.image;
+    document.getElementById('modalTags').innerHTML = `
+      <span class="card-tag region-tag">${item.region}</span>
+請謹慎使用程式碼。
+${item.category}
+`;
+document.getElementById('modalTitle').textContent = item.name;
+document.getElementById('modalDesc').textContent = item.desc;
+modal.style.display = 'flex';
+}
+closeModalBtn.addEventListener('click', () => modal.style.display = 'none');
+modal.addEventListener('click', (e) => {
+if (e.target === modal) modal.style.display = 'none';
+});
+searchInput.addEventListener('input', (e) => {
+searchQuery = e.target.value.trim().toLowerCase();
+renderGallery();
+});
+initRegionButtons();
+renderGallery();
