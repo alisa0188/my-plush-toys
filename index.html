@@ -263,4 +263,304 @@
   ];
 </script>
 
-<!-- 核心互動引擎（已安全封裝，無需修改） -->
+
+<script>
+  // ==========================================
+  // 3. 核心互動引擎
+  // ==========================================
+  (() => {
+    "use strict";
+
+    const categoryTree = window.categoryTree || {};
+    const collectionData = window.collectionData || [];
+
+    const regionControls = document.getElementById("regionControls");
+    const subControls = document.getElementById("subControls");
+    const galleryGrid = document.getElementById("galleryGrid");
+    const searchInput = document.getElementById("searchInput");
+
+    const detailModal = document.getElementById("detailModal");
+    const modalImg = document.getElementById("modalImg");
+    const modalTags = document.getElementById("modalTags");
+    const modalTitle = document.getElementById("modalTitle");
+    const modalDesc = document.getElementById("modalDesc");
+    const closeModal = document.getElementById("closeModal");
+
+    let selectedRegion = "全部款式";
+    let selectedCategory = "全部";
+    let searchKeyword = "";
+
+    // 預設圖片
+    const defaultImage =
+      "https://placehold.co/400x400/FFECEC/E06C75?text=Morisaka";
+
+    // 圖片載入處理
+    function setImage(img, item) {
+      img.alt = item.name || "Morisaka收藏";
+
+      img.onerror = function () {
+        img.onerror = null;
+        img.src = defaultImage;
+      };
+
+      img.src =
+        !item.image ||
+        item.image === "https://placehold.co"
+          ? defaultImage
+          : item.image;
+    }
+
+    // ==========================================
+    // 4. 建立地區選單
+    // ==========================================
+    function renderRegionControls() {
+      regionControls.replaceChildren();
+
+      const regions = [
+        "全部款式",
+        ...Object.keys(categoryTree)
+      ];
+
+      regions.forEach(region => {
+        const button = document.createElement("button");
+
+        button.type = "button";
+        button.className = "region-btn";
+        button.textContent = region;
+
+        if (selectedRegion === region) {
+          button.classList.add("active");
+        }
+
+        button.addEventListener("click", () => {
+          selectedRegion = region;
+          selectedCategory = "全部";
+
+          renderRegionControls();
+          renderSubControls();
+          renderGallery();
+        });
+
+        regionControls.appendChild(button);
+      });
+    }
+
+    // ==========================================
+    // 5. 建立細項限定選單
+    // ==========================================
+    function renderSubControls() {
+      subControls.replaceChildren();
+
+      const categories =
+        categoryTree[selectedRegion] || [];
+
+      if (
+        selectedRegion === "全部款式" ||
+        categories.length === 0
+      ) {
+        subControls.classList.add("hidden");
+        return;
+      }
+
+      subControls.classList.remove("hidden");
+
+      ["全部", ...categories].forEach(category => {
+        const button = document.createElement("button");
+
+        button.type = "button";
+        button.className = "sub-btn";
+        button.textContent = category;
+
+        if (selectedCategory === category) {
+          button.classList.add("active");
+        }
+
+        button.addEventListener("click", () => {
+          selectedCategory = category;
+
+          renderSubControls();
+          renderGallery();
+        });
+
+        subControls.appendChild(button);
+      });
+    }
+
+    // ==========================================
+    // 6. 收藏資料篩選
+    // ==========================================
+    function getFilteredData() {
+      return collectionData.filter(item => {
+        const matchRegion =
+          selectedRegion === "全部款式" ||
+          item.region === selectedRegion;
+
+        const matchCategory =
+          selectedCategory === "全部" ||
+          item.category === selectedCategory;
+
+        const searchableText = [
+          item.name,
+          item.region,
+          item.category,
+          item.desc
+        ]
+          .filter(Boolean)
+          .join(" ")
+          .toLowerCase();
+
+        const matchSearch =
+          searchableText.includes(searchKeyword);
+
+        return (
+          matchRegion &&
+          matchCategory &&
+          matchSearch
+        );
+      });
+    }
+
+    // ==========================================
+    // 7. 建立收藏標籤
+    // ==========================================
+    function createTags(container, item) {
+      container.replaceChildren();
+
+      if (item.region) {
+        const regionTag = document.createElement("span");
+
+        regionTag.className = "card-tag region-tag";
+        regionTag.textContent = item.region;
+
+        container.appendChild(regionTag);
+      }
+
+      if (item.category) {
+        const categoryTag = document.createElement("span");
+
+        categoryTag.className = "card-tag";
+        categoryTag.textContent = item.category;
+
+        container.appendChild(categoryTag);
+      }
+    }
+
+    // ==========================================
+    // 8. 顯示收藏圖鑑
+    // ==========================================
+    function renderGallery() {
+      galleryGrid.replaceChildren();
+
+      const filteredData = getFilteredData();
+
+      if (filteredData.length === 0) {
+        const empty = document.createElement("div");
+
+        empty.className = "empty-msg";
+        empty.textContent =
+          "目前沒有符合條件的收藏款式 🧸";
+
+        galleryGrid.appendChild(empty);
+        return;
+      }
+
+      filteredData.forEach(item => {
+        const card = document.createElement("div");
+
+        card.className = "card";
+        card.tabIndex = 0;
+        card.setAttribute("role", "button");
+
+        const img = document.createElement("img");
+        img.loading = "lazy";
+        setImage(img, item);
+
+        const tags = document.createElement("div");
+        tags.className = "card-tags";
+        createTags(tags, item);
+
+        const title = document.createElement("div");
+        title.className = "card-title";
+        title.textContent = item.name;
+
+        card.append(img, tags, title);
+
+        card.addEventListener("click", () => {
+          openDetail(item);
+        });
+
+        card.addEventListener("keydown", event => {
+          if (
+            event.key === "Enter" ||
+            event.key === " "
+          ) {
+            event.preventDefault();
+            openDetail(item);
+          }
+        });
+
+        galleryGrid.appendChild(card);
+      });
+    }
+
+    // ==========================================
+    // 9. 收藏詳細資料視窗
+    // ==========================================
+    function openDetail(item) {
+      setImage(modalImg, item);
+
+      modalTitle.textContent = item.name || "";
+      modalDesc.textContent =
+        item.desc || "目前尚無款式介紹。";
+
+      createTags(modalTags, item);
+
+      detailModal.style.display = "flex";
+      document.body.style.overflow = "hidden";
+    }
+
+    function hideDetail() {
+      detailModal.style.display = "none";
+      document.body.style.overflow = "";
+    }
+
+    // 關閉按鈕
+    closeModal.addEventListener("click", hideDetail);
+
+    // 點擊背景關閉
+    detailModal.addEventListener("click", event => {
+      if (event.target === detailModal) {
+        hideDetail();
+      }
+    });
+
+    // ESC 關閉
+    document.addEventListener("keydown", event => {
+      if (event.key === "Escape") {
+        hideDetail();
+      }
+    });
+
+    // ==========================================
+    // 10. 即時搜尋
+    // ==========================================
+    searchInput.addEventListener("input", event => {
+      searchKeyword = event.target.value
+        .trim()
+        .toLowerCase();
+
+      renderGallery();
+    });
+
+    // ==========================================
+    // 11. 初始化網頁
+    // ==========================================
+    renderRegionControls();
+    renderSubControls();
+    renderGallery();
+
+  })();
+</script>
+
+</body>
+</html>
