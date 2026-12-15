@@ -209,7 +209,10 @@
 </div>
 
 <script>
-  const categoryTree = {
+  // ==========================================
+  // 🗺️ 1. 地區與細分限定選單設定（可自由增減細項）
+  // ==========================================
+  window.categoryTree = {
     "基礎款式": [],
     "關東地區": ["東京限定", "橫濱限定", "千葉限定", "埼玉限定", "栃木限定", "群馬限定"],
     "中部與富士山周邊": ["箱根限定", "富士山限定", "靜岡限定", "名古屋限定", "飛驒限定", "長野限定"],
@@ -221,7 +224,10 @@
     "聯名系列": ["水族館聯名", "動物園聯名", "角色聯名", "品牌聯名"]
   };
 
-  const collectionData = [
+  // ==========================================
+  // 📦 2. 圖鑑資料庫：未來新增收藏只要修改這裡！
+  // ==========================================
+  window.collectionData = [
     {
       id: "item-01",
       name: "衝浪蠑螈 (Mochiupa)",
@@ -255,104 +261,6 @@
       desc: "箱根地區限定版造型。"
     }
   ];
+</script>
 
-  let currentRegion = 'all';
-  let currentSub = 'all';
-  let searchQuery = '';
-
-  const grid = document.getElementById('galleryGrid');
-  const searchInput = document.getElementById('searchInput');
-  const regionControls = document.getElementById('regionControls');
-  const subControls = document.getElementById('subControls');
-  const modal = document.getElementById('detailModal');
-  const closeModalBtn = document.getElementById('closeModal');
-
-  function initRegionButtons() {
-    regionControls.innerHTML = '<button class="region-btn active" data-region="all">全部</button>';
-    Object.keys(categoryTree).forEach(region => {
-      const btn = document.createElement('button');
-      btn.className = 'region-btn';
-      btn.dataset.region = region;
-      btn.textContent = region;
-      regionControls.appendChild(btn);
-    });
-
-    regionControls.querySelectorAll('.region-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        regionControls.querySelectorAll('.region-btn').forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
-        currentRegion = btn.dataset.region;
-        currentSub = 'all';
-        renderSubButtons();
-        renderGallery();
-      });
-    });
-  }
-
-  function renderSubButtons() {
-    if (currentRegion === 'all' || !categoryTree[currentRegion] || categoryTree[currentRegion].length === 0) {
-      subControls.classList.add('hidden');
-      subControls.innerHTML = '';
-      return;
-    }
-
-    subControls.classList.remove('hidden');
-    subControls.innerHTML = '<button class="sub-btn active" data-sub="all">全部' + currentRegion + '</button>';
-
-    categoryTree[currentRegion].forEach(sub => {
-      const btn = document.createElement('button');
-      btn.className = 'sub-btn';
-      btn.dataset.sub = sub;
-      btn.textContent = sub;
-      subControls.appendChild(btn);
-    });
-
-    subControls.querySelectorAll('.sub-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        subControls.querySelectorAll('.sub-btn').forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
-        currentSub = btn.dataset.sub;
-        renderGallery();
-      });
-    });
-  }
-
-  function renderGallery() {
-    grid.innerHTML = '';
-    
-    const filtered = collectionData.filter(item => {
-      const matchesSearch = item.name.toLowerCase().includes(searchQuery) || 
-                            item.desc.toLowerCase().includes(searchQuery) ||
-                            item.region.toLowerCase().includes(searchQuery) ||
-                            item.category.toLowerCase().includes(searchQuery);
-      
-      if (!matchesSearch) return false;
-      if (currentRegion !== 'all' && item.region !== currentRegion) return false;
-      if (currentSub !== 'all' && item.category !== currentSub) return false;
-      return true;
-    });
-
-    if (filtered.length === 0) {
-      grid.innerHTML = '<div class="empty-msg">目前這個分類還沒有收錄資料喔！</div>';
-      return;
-    }
-
-    filtered.forEach(item => {
-      const card = document.createElement('div');
-      card.className = 'card';
-
-      card.innerHTML = '<img src="' + item.image + '" alt="' + item.name + '">' +
-        '<div class="card-tags">' +
-          '<span class="card-tag region-tag">' + item.region + '</span>' +
-          '<span class="card-tag">' + item.category + '</span>' +
-        '</div>' +
-        '<div class="card-title">' + item.name + '</div>';
-
-      card.addEventListener('click', () => openModal(item));
-      grid.appendChild(card);
-    });
-  }
-
-  function openModal(item) {
-    document.getElementById('modalImg').src = item.image;
-    document.getElementById('modalTags').innerHTML = 
+<!-- 核心互動引擎（已安全封裝，無需修改） -->
