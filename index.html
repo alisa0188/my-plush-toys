@@ -1,9 +1,11 @@
+
 <!DOCTYPE html>
 <html lang="zh-TW">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Morisaka收藏圖鑑</title>
+  <title>Morisaka 收藏圖鑑</title>
+
   <style>
     :root {
       --primary: #E06C75;
@@ -13,30 +15,62 @@
       --text: #2F0000;
       --gray: #888888;
     }
+
+    * {
+      box-sizing: border-box;
+    }
+
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont,
+        "Microsoft JhengHei", "Segoe UI", Roboto, sans-serif;
       background-color: var(--bg);
       color: var(--text);
       margin: 0;
       padding: 20px;
     }
-    .container { max-width: 1000px; margin: 0 auto; }
-    header { text-align: center; margin-bottom: 24px; }
+
+    .container {
+      max-width: 1000px;
+      margin: 0 auto;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 24px;
+    }
+
+    header h1 {
+      font-size: 30px;
+      margin: 20px 0;
+      letter-spacing: 1px;
+    }
+
+    /* 搜尋欄 */
 
     .search-box {
       display: flex;
       justify-content: center;
-      margin-bottom: 16px;
+      margin-bottom: 20px;
     }
+
     input[type="text"] {
-      padding: 10px 18px;
-      border: 1px solid #e0b0b0;
+      padding: 12px 18px;
+      border: 1px solid #E0B0B0;
       border-radius: 24px;
       font-size: 15px;
-      width: 280px;
-      max-width: 90%;
+      width: 360px;
+      max-width: 100%;
       outline: none;
+      background: white;
+      color: var(--text);
     }
+
+    input[type="text"]:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(224,108,117,0.15);
+    }
+
+    /* 地區分類 */
 
     .region-controls {
       display: flex;
@@ -45,11 +79,12 @@
       justify-content: center;
       margin-bottom: 12px;
     }
+
     .region-btn {
       padding: 8px 16px;
       border: none;
       border-radius: 20px;
-      background: #ffffff;
+      background: white;
       color: var(--text);
       cursor: pointer;
       font-size: 14px;
@@ -57,46 +92,73 @@
       transition: 0.2s;
       box-shadow: 0 1px 4px rgba(0,0,0,0.05);
     }
+
+    .region-btn:hover {
+      background: var(--primary-light);
+    }
+
     .region-btn.active {
       background: var(--primary);
       color: white;
       font-weight: bold;
     }
 
+    /* 細項限定分類 */
+
     .sub-controls {
       display: flex;
       flex-wrap: wrap;
       gap: 8px;
       justify-content: center;
-      background: rgba(255, 255, 255, 0.55);
+      background: rgba(255,255,255,0.55);
       padding: 12px;
       border-radius: 16px;
-      margin-bottom: 24px;
+      margin-bottom: 20px;
     }
+
     .sub-controls.hidden {
       display: none;
     }
+
     .sub-btn {
       padding: 6px 14px;
       border: 1px solid var(--primary);
       border-radius: 16px;
       background: white;
-      color: var(--primary);
+      color: #B84F59;
       cursor: pointer;
       font-size: 13px;
       transition: 0.2s;
     }
+
+    .sub-btn:hover {
+      background: var(--primary-light);
+    }
+
     .sub-btn.active {
       background: var(--primary);
       color: white;
       font-weight: bold;
     }
 
+    /* 收藏數量 */
+
+    .result-count {
+      font-size: 13px;
+      color: #945D5D;
+      margin: 18px 0 12px;
+      text-align: right;
+    }
+
+    /* 收藏卡片 */
+
     .grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+      grid-template-columns:
+        repeat(auto-fill, minmax(180px, 1fr));
       gap: 16px;
     }
+
     .card {
       background: var(--card-bg);
       border-radius: 12px;
@@ -104,18 +166,25 @@
       box-shadow: 0 2px 8px rgba(0,0,0,0.06);
       text-align: center;
       cursor: pointer;
-      transition: transform 0.2s;
+      transition: transform 0.2s, box-shadow 0.2s;
       position: relative;
+      min-width: 0;
     }
-    .card:hover { transform: translateY(-4px); }
-    
+
+    .card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 6px 16px rgba(0,0,0,0.1);
+    }
+
     .card img {
+      display: block;
       width: 100%;
       aspect-ratio: 1 / 1;
-      object-fit: cover;
+      object-fit: contain;
       border-radius: 8px;
-      background: #f1f3f5;
+      background: #FFF5F5;
     }
+
     .card-tags {
       display: flex;
       flex-wrap: wrap;
@@ -123,444 +192,946 @@
       justify-content: center;
       margin-top: 8px;
     }
+
     .card-tag {
       display: inline-block;
       font-size: 11px;
       background: var(--primary-light);
-      color: var(--primary);
+      color: #B84F59;
       font-weight: bold;
-      padding: 2px 8px;
+      padding: 4px 8px;
       border-radius: 10px;
     }
+
     .card-tag.region-tag {
-      background: #f1f3f5;
-      color: #555;
+      background: #F1F3F5;
+      color: #555555;
     }
+
     .card-title {
       font-weight: bold;
-      margin: 8px 0 4px 0;
+      margin: 10px 0 4px;
       font-size: 16px;
+      line-height: 1.5;
+      overflow-wrap: anywhere;
     }
+
     .empty-msg {
       grid-column: 1 / -1;
       text-align: center;
-      padding: 40px 0;
-      color: #666;
+      padding: 50px 15px;
+      color: #945D5D;
       font-size: 15px;
+      background: rgba(255,255,255,0.4);
+      border-radius: 12px;
     }
+
+    /* 詳細資料視窗 */
 
     .modal-overlay {
       display: none;
       position: fixed;
-      top: 0; left: 0; width: 100%; height: 100%;
+      inset: 0;
       background: rgba(0,0,0,0.5);
       justify-content: center;
       align-items: center;
+      padding: 20px;
       z-index: 100;
     }
+
+    .modal-overlay.show {
+      display: flex;
+    }
+
     .modal-content {
       background: white;
-      padding: 24px;
-      border-radius: 16px;
-      max-width: 360px;
-      width: 85%;
+      padding: 28px 24px 24px;
+      border-radius: 18px;
+      max-width: 420px;
+      width: 100%;
+      max-height: 90vh;
+      overflow-y: auto;
       text-align: center;
       position: relative;
+      box-shadow: 0 8px 30px rgba(0,0,0,0.15);
     }
+
     .modal-content img {
-      width: 200px;
-      height: 200px;
-      object-fit: cover;
+      width: 260px;
+      max-width: 100%;
+      aspect-ratio: 1 / 1;
+      object-fit: contain;
       border-radius: 12px;
+      background: #FFF5F5;
+      margin-top: 12px;
     }
+
     .close-btn {
       position: absolute;
-      top: 12px; right: 16px;
-      font-size: 24px;
+      top: 8px;
+      right: 12px;
+      font-size: 28px;
       cursor: pointer;
       color: var(--gray);
+      border: none;
+      background: transparent;
+    }
+
+    .close-btn:hover {
+      color: var(--primary);
+    }
+
+    #modalTitle {
+      font-size: 21px;
+      margin: 14px 0 8px;
+    }
+
+    #modalDesc {
+      color: #666666;
+      font-size: 14px;
+      line-height: 1.8;
+      white-space: pre-wrap;
+    }
+
+    footer {
+      text-align: center;
+      color: #A36D6D;
+      font-size: 12px;
+      margin-top: 40px;
+      padding-bottom: 15px;
+    }
+
+    /* 手機版排版 */
+
+    @media (max-width: 600px) {
+      body {
+        padding: 12px;
+      }
+
+      header h1 {
+        font-size: 24px;
+      }
+
+      .grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+      }
+
+      .card {
+        padding: 10px;
+      }
+
+      .card-title {
+        font-size: 14px;
+      }
+
+      .region-btn {
+        font-size: 12px;
+        padding: 8px 12px;
+      }
+
+      .sub-btn {
+        font-size: 12px;
+        padding: 6px 10px;
+      }
+
+      .card-tag {
+        font-size: 10px;
+      }
+
+      input[type="text"] {
+        font-size: 13px;
+      }
+
+      .modal-content {
+        padding: 24px 18px;
+      }
     }
   </style>
 </head>
+
 <body>
 
-<div class="container">
-  <header>
-    <h1>🧸 Morisaka收藏圖鑑</h1>
-  </header>
+  <div class="container">
 
-  <div class="search-box">
-    <input type="text" id="searchInput" placeholder="🔍 搜尋名稱、地區或限定關鍵字...">
+    <header>
+      <h1>🧸 Morisaka 收藏圖鑑</h1>
+    </header>
+
+    <!-- 搜尋欄 -->
+
+    <div class="search-box">
+      <input
+        type="text"
+        id="searchInput"
+        aria-label="搜尋收藏"
+        placeholder="🔍 搜尋名稱、地區或限定關鍵字..."
+        autocomplete="off"
+      >
+    </div>
+
+    <!-- 地區分類 -->
+
+    <div
+      class="region-controls"
+      id="regionControls">
+    </div>
+
+    <!-- 細項限定分類 -->
+
+    <div
+      class="sub-controls hidden"
+      id="subControls">
+    </div>
+
+    <!-- 收藏數量 -->
+
+    <div
+      class="result-count"
+      id="resultCount"
+      aria-live="polite">
+    </div>
+
+    <!-- 收藏圖鑑 -->
+
+    <div
+      class="grid"
+      id="galleryGrid">
+    </div>
+
+    <footer>
+      ♡ Morisaka Collection Gallery ♡
+    </footer>
+
   </div>
 
-  <div class="region-controls" id="regionControls"></div>
-  <div class="sub-controls hidden" id="subControls"></div>
-  <div class="grid" id="galleryGrid"></div>
-</div>
+  <!-- 收藏詳細資料視窗 -->
 
-<div class="modal-overlay" id="detailModal">
-  <div class="modal-content">
-    <span class="close-btn" id="closeModal">&times;</span>
-    <img id="modalImg" src="" alt="">
-    <div id="modalTags" class="card-tags" style="margin-top: 12px;"></div>
-    <h2 id="modalTitle" style="margin: 10px 0;"></h2>
-    <p id="modalDesc" style="color: #555; font-size: 14px; line-height: 1.5;"></p>
+  <div
+    class="modal-overlay"
+    id="detailModal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="modalTitle"
+    aria-hidden="true">
+
+    <div class="modal-content">
+
+      <button
+        class="close-btn"
+        id="closeModal"
+        type="button"
+        aria-label="關閉">
+        &times;
+      </button>
+
+      <img id="modalImg" alt="收藏圖片">
+
+      <div
+        id="modalTags"
+        class="card-tags"
+        style="margin-top:12px;">
+      </div>
+
+      <h2 id="modalTitle"></h2>
+
+      <p id="modalDesc"></p>
+
+    </div>
   </div>
-</div>
 
-<script>
-  // ==========================================
-  // 🗺️ 1. 地區與細分限定選單設定（可自由增減細項）
-  // ==========================================
-  window.categoryTree = {
-    "基礎款式": [],
-    "關東地區": ["東京限定", "橫濱限定", "千葉限定", "埼玉限定", "栃木限定", "群馬限定"],
-    "中部與富士山周邊": ["箱根限定", "富士山限定", "靜岡限定", "名古屋限定", "飛驒限定", "長野限定"],
-    "關西地區": ["大阪限定", "京都限定", "奈良限定", "神戶限定", "和歌山限定"],
-    "北海道與東北": ["北海道限定", "仙台限定", "青森限定", "東北限定"],
-    "九州與沖繩": ["宮崎限定", "福岡限定", "熊本限定", "鹿兒島限定", "沖繩限定"],
-    "海外地區": ["台灣限定", "香港限定", "韓國限定", "海外限定"],
-    "平台限定": ["官網限定", "樂天限定", "實體店限定", "活動限定"],
-    "聯名系列": ["水族館聯名", "動物園聯名", "角色聯名", "品牌聯名"]
-  };
-
-  // ==========================================
-  // 📦 2. 圖鑑資料庫：未來新增收藏只要修改這裡！
-  // ==========================================
-  window.collectionData = [
-    {
-      id: "item-01",
-      name: "衝浪蠑螈 (Mochiupa)",
-      region: "九州與沖繩",
-      category: "宮崎限定",
-      image: "https://placehold.co",
-      desc: "抱著衝浪板的可愛粉紅蠑螈，宮崎縣地區限定發售款。"
-    },
-    {
-      id: "item-02",
-      name: "衝浪水獺 (Mochikawauso)",
-      region: "九州與沖繩",
-      category: "宮崎限定",
-      image: "https://placehold.co",
-      desc: "戴著太陽眼鏡準備去衝浪的水獺，夏季限定造型。"
-    },
-    {
-      id: "item-03",
-      name: "溫泉蛋水獺",
-      region: "中部與富士山周邊",
-      category: "箱根限定",
-      image: "https://placehold.co",
-      desc: "箱根地區限定款式，附有專屬吊牌。"
-    },
-    {
-      id: "item-04",
-      name: "溫泉蛋蠑螈",
-      region: "中部與富士山周邊",
-      category: "箱根限定",
-      image: "https://placehold.co",
-      desc: "箱根地區限定版造型。"
-    }
-  ];
-</script>
-
-
-<script>
-  // ==========================================
-  // 3. 核心互動引擎
-  // ==========================================
-  (() => {
-    "use strict";
-
-    const categoryTree = window.categoryTree || {};
-    const collectionData = window.collectionData || [];
-
-    const regionControls = document.getElementById("regionControls");
-    const subControls = document.getElementById("subControls");
-    const galleryGrid = document.getElementById("galleryGrid");
-    const searchInput = document.getElementById("searchInput");
-
-    const detailModal = document.getElementById("detailModal");
-    const modalImg = document.getElementById("modalImg");
-    const modalTags = document.getElementById("modalTags");
-    const modalTitle = document.getElementById("modalTitle");
-    const modalDesc = document.getElementById("modalDesc");
-    const closeModal = document.getElementById("closeModal");
-
-    let selectedRegion = "全部款式";
-    let selectedCategory = "全部";
-    let searchKeyword = "";
-
-    // 預設圖片
-    const defaultImage =
-      "https://placehold.co/400x400/FFECEC/E06C75?text=Morisaka";
-
-    // 圖片載入處理
-    function setImage(img, item) {
-      img.alt = item.name || "Morisaka收藏";
-
-      img.onerror = function () {
-        img.onerror = null;
-        img.src = defaultImage;
-      };
-
-      img.src =
-        !item.image ||
-        item.image === "https://placehold.co"
-          ? defaultImage
-          : item.image;
-    }
+  <script>
 
     // ==========================================
-    // 4. 建立地區選單
+    // 1. 地區與細項限定分類
+    // 未來可自行新增或修改分類
     // ==========================================
-    function renderRegionControls() {
-      regionControls.replaceChildren();
 
-      const regions = [
-        "全部款式",
-        ...Object.keys(categoryTree)
-      ];
+    window.categoryTree = {
 
-      regions.forEach(region => {
-        const button = document.createElement("button");
+      "基礎款式": [],
 
-        button.type = "button";
-        button.className = "region-btn";
-        button.textContent = region;
+      "關東地區": [
+        "東京限定",
+        "橫濱限定",
+        "千葉限定",
+        "埼玉限定",
+        "栃木限定",
+        "群馬限定"
+      ],
 
-        if (selectedRegion === region) {
-          button.classList.add("active");
-        }
+      "中部與富士山周邊": [
+        "箱根限定",
+        "富士山限定",
+        "靜岡限定",
+        "名古屋限定",
+        "飛驒限定",
+        "長野限定"
+      ],
 
-        button.addEventListener("click", () => {
-          selectedRegion = region;
-          selectedCategory = "全部";
+      "關西地區": [
+        "大阪限定",
+        "京都限定",
+        "奈良限定",
+        "神戶限定",
+        "和歌山限定"
+      ],
 
-          renderRegionControls();
-          renderSubControls();
-          renderGallery();
-        });
+      "北海道與東北": [
+        "北海道限定",
+        "仙台限定",
+        "青森限定",
+        "東北限定"
+      ],
 
-        regionControls.appendChild(button);
-      });
-    }
+      "九州與沖繩": [
+        "宮崎限定",
+        "福岡限定",
+        "熊本限定",
+        "鹿兒島限定",
+        "沖繩限定"
+      ],
+
+      "海外地區": [
+        "台灣限定",
+        "香港限定",
+        "韓國限定",
+        "海外限定"
+      ],
+
+      "平台限定": [
+        "官網限定",
+        "樂天限定",
+        "實體店限定",
+        "活動限定"
+      ],
+
+      "聯名系列": [
+        "水族館聯名",
+        "動物園聯名",
+        "角色聯名",
+        "品牌聯名"
+      ]
+
+    };
+
 
     // ==========================================
-    // 5. 建立細項限定選單
+    // 2. 收藏圖鑑資料庫
+    // 未來新增收藏只需要修改這個區塊
     // ==========================================
-    function renderSubControls() {
-      subControls.replaceChildren();
 
-      const categories =
-        categoryTree[selectedRegion] || [];
+    window.collectionData = [
 
-      if (
-        selectedRegion === "全部款式" ||
-        categories.length === 0
-      ) {
-        subControls.classList.add("hidden");
-        return;
+      {
+        id: "item-01",
+        name: "衝浪蠑螈 (Mochiupa)",
+        region: "九州與沖繩",
+        category: "宮崎限定",
+        image: "",
+        desc: "抱著衝浪板的可愛粉紅蠑螈，宮崎縣地區限定發售款。"
+      },
+
+      {
+        id: "item-02",
+        name: "衝浪水獺 (Mochikawauso)",
+        region: "九州與沖繩",
+        category: "宮崎限定",
+        image: "",
+        desc: "戴著太陽眼鏡準備去衝浪的水獺，夏季限定造型。"
+      },
+
+      {
+        id: "item-03",
+        name: "溫泉蛋水獺",
+        region: "中部與富士山周邊",
+        category: "箱根限定",
+        image: "",
+        desc: "箱根地區限定款式，附有專屬吊牌。"
+      },
+
+      {
+        id: "item-04",
+        name: "溫泉蛋蠑螈",
+        region: "中部與富士山周邊",
+        category: "箱根限定",
+        image: "",
+        desc: "箱根地區限定版造型。"
       }
 
-      subControls.classList.remove("hidden");
+    ];
 
-      ["全部", ...categories].forEach(category => {
-        const button = document.createElement("button");
 
-        button.type = "button";
-        button.className = "sub-btn";
-        button.textContent = category;
+    // ==========================================
+    // 3. 核心互動引擎
+    // 以下區塊不需要自行修改
+    // ==========================================
 
-        if (selectedCategory === category) {
-          button.classList.add("active");
+    (() => {
+
+      "use strict";
+
+      const categoryTree = window.categoryTree;
+      const collectionData = window.collectionData;
+
+      const regionControls =
+        document.getElementById("regionControls");
+
+      const subControls =
+        document.getElementById("subControls");
+
+      const galleryGrid =
+        document.getElementById("galleryGrid");
+
+      const searchInput =
+        document.getElementById("searchInput");
+
+      const resultCount =
+        document.getElementById("resultCount");
+
+      const detailModal =
+        document.getElementById("detailModal");
+
+      const modalImg =
+        document.getElementById("modalImg");
+
+      const modalTags =
+        document.getElementById("modalTags");
+
+      const modalTitle =
+        document.getElementById("modalTitle");
+
+      const modalDesc =
+        document.getElementById("modalDesc");
+
+      const closeModal =
+        document.getElementById("closeModal");
+
+
+      // 目前選擇的分類
+
+      let selectedRegion = "全部款式";
+      let selectedCategory = "全部";
+      let searchKeyword = "";
+      let lastFocusedElement = null;
+
+
+      // ==========================================
+      // 4. 預設圖片
+      // 不需要連接外部圖片網站
+      // ==========================================
+
+      const placeholderSVG = `
+        <svg xmlns="http://www.w3.org/2000/svg"
+             width="400"
+             height="400"
+             viewBox="0 0 400 400">
+
+          <rect
+            width="400"
+            height="400"
+            rx="16"
+            fill="#FFECEC"
+          />
+
+          <rect
+            x="145"
+            y="105"
+            width="110"
+            height="85"
+            rx="10"
+            fill="none"
+            stroke="#E06C75"
+            stroke-width="4"
+          />
+
+          <circle
+            cx="225"
+            cy="130"
+            r="10"
+            fill="#E06C75"
+          />
+
+          <path
+            d="M150 180 L180 145 L205 170 L225 150 L250 180"
+            fill="none"
+            stroke="#E06C75"
+            stroke-width="4"
+            stroke-linejoin="round"
+          />
+
+          <text
+            x="200"
+            y="235"
+            text-anchor="middle"
+            font-size="25"
+            font-family="sans-serif"
+            fill="#B85B65">
+            Morisaka
+          </text>
+
+          <text
+            x="200"
+            y="270"
+            text-anchor="middle"
+            font-size="16"
+            font-family="sans-serif"
+            fill="#B85B65">
+            待新增收藏照片
+          </text>
+
+        </svg>
+      `;
+
+      const defaultImage =
+        "data:image/svg+xml;charset=UTF-8," +
+        encodeURIComponent(placeholderSVG);
+
+
+      // 圖片設定及錯誤處理
+
+      function setImage(img, item) {
+
+        img.alt = item.name || "Morisaka 收藏圖片";
+
+        img.onerror = function () {
+          img.onerror = null;
+          img.src = defaultImage;
+        };
+
+        const imageUrl = String(item.image || "").trim();
+
+        if (
+          !imageUrl ||
+          imageUrl === "https://placehold.co"
+        ) {
+          img.src = defaultImage;
+        } else {
+          img.src = imageUrl;
         }
 
-        button.addEventListener("click", () => {
-          selectedCategory = category;
+      }
 
-          renderSubControls();
-          renderGallery();
+
+      // ==========================================
+      // 5. 建立地區分類按鈕
+      // ==========================================
+
+      function renderRegionControls() {
+
+        regionControls.replaceChildren();
+
+        const regions = [
+          "全部款式",
+          ...Object.keys(categoryTree)
+        ];
+
+        regions.forEach(region => {
+
+          const button =
+            document.createElement("button");
+
+          button.type = "button";
+          button.className = "region-btn";
+          button.textContent = region;
+
+          button.setAttribute(
+            "aria-pressed",
+            String(selectedRegion === region)
+          );
+
+          if (selectedRegion === region) {
+            button.classList.add("active");
+          }
+
+          button.addEventListener("click", () => {
+
+            selectedRegion = region;
+            selectedCategory = "全部";
+
+            renderRegionControls();
+            renderSubControls();
+            renderGallery();
+
+          });
+
+          regionControls.appendChild(button);
+
         });
 
-        subControls.appendChild(button);
-      });
-    }
+      }
 
-    // ==========================================
-    // 6. 收藏資料篩選
-    // ==========================================
-    function getFilteredData() {
-      return collectionData.filter(item => {
-        const matchRegion =
+
+      // ==========================================
+      // 6. 建立細項限定分類按鈕
+      // ==========================================
+
+      function renderSubControls() {
+
+        subControls.replaceChildren();
+
+        const categories =
+          categoryTree[selectedRegion] || [];
+
+        if (
           selectedRegion === "全部款式" ||
-          item.region === selectedRegion;
+          categories.length === 0
+        ) {
+          subControls.classList.add("hidden");
+          return;
+        }
 
-        const matchCategory =
-          selectedCategory === "全部" ||
-          item.category === selectedCategory;
+        subControls.classList.remove("hidden");
 
-        const searchableText = [
-          item.name,
-          item.region,
-          item.category,
-          item.desc
-        ]
-          .filter(Boolean)
-          .join(" ")
+        const allCategories = [
+          "全部",
+          ...categories
+        ];
+
+        allCategories.forEach(category => {
+
+          const button =
+            document.createElement("button");
+
+          button.type = "button";
+          button.className = "sub-btn";
+          button.textContent = category;
+
+          button.setAttribute(
+            "aria-pressed",
+            String(selectedCategory === category)
+          );
+
+          if (selectedCategory === category) {
+            button.classList.add("active");
+          }
+
+          button.addEventListener("click", () => {
+
+            selectedCategory = category;
+
+            renderSubControls();
+            renderGallery();
+
+          });
+
+          subControls.appendChild(button);
+
+        });
+
+      }
+
+
+      // ==========================================
+      // 7. 收藏資料搜尋及篩選
+      // ==========================================
+
+      function getFilteredData() {
+
+        return collectionData.filter(item => {
+
+          const matchRegion =
+            selectedRegion === "全部款式" ||
+            item.region === selectedRegion;
+
+          const matchCategory =
+            selectedCategory === "全部" ||
+            item.category === selectedCategory;
+
+          const searchableText = [
+            item.name,
+            item.region,
+            item.category,
+            item.desc
+          ]
+            .filter(Boolean)
+            .join(" ")
+            .toLowerCase();
+
+          const keywords = searchKeyword
+            .split(/\s+/)
+            .filter(Boolean);
+
+          const matchSearch = keywords.every(
+            keyword => searchableText.includes(keyword)
+          );
+
+          return (
+            matchRegion &&
+            matchCategory &&
+            matchSearch
+          );
+
+        });
+
+      }
+
+
+      // ==========================================
+      // 8. 建立收藏標籤
+      // ==========================================
+
+      function createTags(container, item) {
+
+        container.replaceChildren();
+
+        if (item.region) {
+
+          const regionTag =
+            document.createElement("span");
+
+          regionTag.className =
+            "card-tag region-tag";
+
+          regionTag.textContent = item.region;
+
+          container.appendChild(regionTag);
+
+        }
+
+        if (item.category) {
+
+          const categoryTag =
+            document.createElement("span");
+
+          categoryTag.className = "card-tag";
+
+          categoryTag.textContent = item.category;
+
+          container.appendChild(categoryTag);
+
+        }
+
+      }
+
+
+      // ==========================================
+      // 9. 顯示收藏圖鑑
+      // ==========================================
+
+      function renderGallery() {
+
+        galleryGrid.replaceChildren();
+
+        const filteredData = getFilteredData();
+
+        resultCount.textContent =
+          `顯示 ${filteredData.length} 款 ／ 共 ${collectionData.length} 款收藏`;
+
+        if (filteredData.length === 0) {
+
+          const empty =
+            document.createElement("div");
+
+          empty.className = "empty-msg";
+
+          empty.textContent =
+            "目前沒有符合條件的收藏款式 🧸";
+
+          galleryGrid.appendChild(empty);
+
+          return;
+
+        }
+
+        filteredData.forEach(item => {
+
+          const card =
+            document.createElement("div");
+
+          card.className = "card";
+          card.tabIndex = 0;
+
+          card.setAttribute("role", "button");
+
+          card.setAttribute(
+            "aria-label",
+            `查看 ${item.name} 詳細資料`
+          );
+
+          // 收藏圖片
+
+          const img =
+            document.createElement("img");
+
+          img.loading = "lazy";
+
+          setImage(img, item);
+
+          // 收藏分類標籤
+
+          const tags =
+            document.createElement("div");
+
+          tags.className = "card-tags";
+
+          createTags(tags, item);
+
+          // 收藏名稱
+
+          const title =
+            document.createElement("div");
+
+          title.className = "card-title";
+          title.textContent = item.name;
+
+          card.append(img, tags, title);
+
+          // 點擊卡片開啟詳細資料
+
+          card.addEventListener("click", () => {
+
+            openDetail(item, card);
+
+          });
+
+          // 支援鍵盤操作
+
+          card.addEventListener("keydown", event => {
+
+            if (
+              event.key === "Enter" ||
+              event.key === " "
+            ) {
+
+              event.preventDefault();
+
+              openDetail(item, card);
+
+            }
+
+          });
+
+          galleryGrid.appendChild(card);
+
+        });
+
+      }
+
+
+      // ==========================================
+      // 10. 開啟收藏詳細資料
+      // ==========================================
+
+      function openDetail(item, trigger) {
+
+        lastFocusedElement = trigger;
+
+        setImage(modalImg, item);
+
+        modalTitle.textContent =
+          item.name || "";
+
+        modalDesc.textContent =
+          item.desc || "目前尚無款式介紹。";
+
+        createTags(modalTags, item);
+
+        detailModal.classList.add("show");
+
+        detailModal.setAttribute(
+          "aria-hidden",
+          "false"
+        );
+
+        document.body.style.overflow = "hidden";
+
+        closeModal.focus();
+
+      }
+
+
+      // ==========================================
+      // 11. 關閉收藏詳細資料
+      // ==========================================
+
+      function hideDetail() {
+
+        if (!detailModal.classList.contains("show")) {
+          return;
+        }
+
+        detailModal.classList.remove("show");
+
+        document.body.style.overflow = "";
+
+        if (lastFocusedElement) {
+          lastFocusedElement.focus();
+        }
+
+        detailModal.setAttribute(
+          "aria-hidden",
+          "true"
+        );
+
+      }
+
+
+      // 點擊關閉按鈕
+
+      closeModal.addEventListener(
+        "click",
+        hideDetail
+      );
+
+
+      // 點擊視窗外部關閉
+
+      detailModal.addEventListener("click", event => {
+
+        if (event.target === detailModal) {
+          hideDetail();
+        }
+
+      });
+
+
+      // 按下 ESC 關閉詳細資料
+
+      document.addEventListener("keydown", event => {
+
+        if (!detailModal.classList.contains("show")) {
+          return;
+        }
+
+        if (event.key === "Escape") {
+          hideDetail();
+        }
+
+        if (event.key === "Tab") {
+          event.preventDefault();
+          closeModal.focus();
+        }
+
+      });
+
+
+      // ==========================================
+      // 12. 即時搜尋功能
+      // ==========================================
+
+      searchInput.addEventListener("input", event => {
+
+        searchKeyword = event.target.value
+          .trim()
           .toLowerCase();
 
-        const matchSearch =
-          searchableText.includes(searchKeyword);
+        renderGallery();
 
-        return (
-          matchRegion &&
-          matchCategory &&
-          matchSearch
-        );
       });
-    }
 
-    // ==========================================
-    // 7. 建立收藏標籤
-    // ==========================================
-    function createTags(container, item) {
-      container.replaceChildren();
 
-      if (item.region) {
-        const regionTag = document.createElement("span");
+      // ==========================================
+      // 13. 初始化網頁
+      // ==========================================
 
-        regionTag.className = "card-tag region-tag";
-        regionTag.textContent = item.region;
-
-        container.appendChild(regionTag);
-      }
-
-      if (item.category) {
-        const categoryTag = document.createElement("span");
-
-        categoryTag.className = "card-tag";
-        categoryTag.textContent = item.category;
-
-        container.appendChild(categoryTag);
-      }
-    }
-
-    // ==========================================
-    // 8. 顯示收藏圖鑑
-    // ==========================================
-    function renderGallery() {
-      galleryGrid.replaceChildren();
-
-      const filteredData = getFilteredData();
-
-      if (filteredData.length === 0) {
-        const empty = document.createElement("div");
-
-        empty.className = "empty-msg";
-        empty.textContent =
-          "目前沒有符合條件的收藏款式 🧸";
-
-        galleryGrid.appendChild(empty);
-        return;
-      }
-
-      filteredData.forEach(item => {
-        const card = document.createElement("div");
-
-        card.className = "card";
-        card.tabIndex = 0;
-        card.setAttribute("role", "button");
-
-        const img = document.createElement("img");
-        img.loading = "lazy";
-        setImage(img, item);
-
-        const tags = document.createElement("div");
-        tags.className = "card-tags";
-        createTags(tags, item);
-
-        const title = document.createElement("div");
-        title.className = "card-title";
-        title.textContent = item.name;
-
-        card.append(img, tags, title);
-
-        card.addEventListener("click", () => {
-          openDetail(item);
-        });
-
-        card.addEventListener("keydown", event => {
-          if (
-            event.key === "Enter" ||
-            event.key === " "
-          ) {
-            event.preventDefault();
-            openDetail(item);
-          }
-        });
-
-        galleryGrid.appendChild(card);
-      });
-    }
-
-    // ==========================================
-    // 9. 收藏詳細資料視窗
-    // ==========================================
-    function openDetail(item) {
-      setImage(modalImg, item);
-
-      modalTitle.textContent = item.name || "";
-      modalDesc.textContent =
-        item.desc || "目前尚無款式介紹。";
-
-      createTags(modalTags, item);
-
-      detailModal.style.display = "flex";
-      document.body.style.overflow = "hidden";
-    }
-
-    function hideDetail() {
-      detailModal.style.display = "none";
-      document.body.style.overflow = "";
-    }
-
-    // 關閉按鈕
-    closeModal.addEventListener("click", hideDetail);
-
-    // 點擊背景關閉
-    detailModal.addEventListener("click", event => {
-      if (event.target === detailModal) {
-        hideDetail();
-      }
-    });
-
-    // ESC 關閉
-    document.addEventListener("keydown", event => {
-      if (event.key === "Escape") {
-        hideDetail();
-      }
-    });
-
-    // ==========================================
-    // 10. 即時搜尋
-    // ==========================================
-    searchInput.addEventListener("input", event => {
-      searchKeyword = event.target.value
-        .trim()
-        .toLowerCase();
-
+      renderRegionControls();
+      renderSubControls();
       renderGallery();
-    });
 
-    // ==========================================
-    // 11. 初始化網頁
-    // ==========================================
-    renderRegionControls();
-    renderSubControls();
-    renderGallery();
+    })();
 
-  })();
-</script>
+  </script>
 
 </body>
 </html>
