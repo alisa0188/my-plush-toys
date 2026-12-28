@@ -718,7 +718,7 @@
       let selectedCategory = "全部";
       let selectedAnimal = "全部";
       const animalControls = document.getElementById("animalControls");
-      const animals = ["全部", "蠑螈", "水獺", "兔子"];
+      const animals = ["全部", "蠑螈", "水獺", "兔子","長尾山雀","猩猩","法鬥","牛","企鵝","烏龜","熊","青蛙","倉鼠","海豚"];
 
       function getAnimal(item) {
         return item.animal || animals.slice(1).find(a => (item.name || "").includes(a)) || "";
